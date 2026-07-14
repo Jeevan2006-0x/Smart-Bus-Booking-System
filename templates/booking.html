@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Ticket</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-bus"></i>
+            <h2>Smart Bus</h2>
+        </div>
+
+        <ul>
+
+            <li>
+                <a href="{{ url_for('auth.dashboard') }}">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('bus.buses') }}">
+                    <i class="fa-solid fa-bus"></i>
+                    Bus Management
+                </a>
+            </li>
+
+            <li class="active">
+                <a href="{{ url_for('booking.booking') }}">
+                    <i class="fa-solid fa-ticket"></i>
+                    Booking
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('booking.booking_history') }}">
+                    <i class="fa-solid fa-chart-column"></i>
+                    Reports
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('auth.logout') }}">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <main class="content">
+
+        <header class="topbar">
+            <h1>Book Ticket</h1>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+
+        <div class="alert {{ category }}">
+            {{ message }}
+        </div>
+
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% if not bus %}
+
+        <div class="search-box">
+
+            <form action="{{ url_for('booking.search_bus') }}" method="GET">
+
+                <input
+                    type="text"
+                    name="source"
+                    placeholder="Source"
+                    value="{{ source if source else '' }}"
+                    required>
+
+                <input
+                    type="text"
+                    name="destination"
+                    placeholder="Destination"
+                    value="{{ destination if destination else '' }}"
+                    required>
+
+                <button class="primary-btn">
+                    Search Bus
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="table-section">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Bus No</th>
+                        <th>Bus Name</th>
+                        <th>Source</th>
+                        <th>Destination</th>
+                        <th>Fare</th>
+                        <th>Seats</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in buses %}
+
+                    <tr>
+
+                        <td>{{ item.bus_number }}</td>
+                        <td>{{ item.bus_name }}</td>
+                        <td>{{ item.source }}</td>
+                        <td>{{ item.destination }}</td>
+                        <td>₹ {{ item.fare }}</td>
+                        <td>{{ item.available_seats }}</td>
+
+                        <td>
+
+                            <a
+                                class="primary-btn"
+                                href="{{ url_for('booking.book_bus', bus_id=item._id) }}">
+                                Select
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="7" class="empty">
+                            No buses available.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="form-card">
+
+            <h2>Passenger Details</h2>
+
+            <form
+                action="{{ url_for('booking.confirm_booking', bus_id=bus._id) }}"
+                method="POST">
+
+                <div class="grid">
+
+                    <input
+                        type="text"
+                        value="{{ bus.bus_name }}"
+                        readonly>
+
+                    <input
+                        type="text"
+                        value="{{ bus.source }} → {{ bus.destination }}"
+                        readonly>
+
+                    <input
+                        type="text"
+                        name="passenger_name"
+                        placeholder="Passenger Name"
+                        required>
+
+                    <input
+                        type="number"
+                        name="age"
+                        placeholder="Age"
+                        required>
+
+                    <select name="gender" required>
+
+                        <option value="">Select Gender</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+
+                    </select>
+
+                    <input
+                        type="text"
+                        name="phone"
+                        placeholder="Phone Number"
+                        required>
+
+                    <input
+                        type="number"
+                        name="seats_required"
+                        min="1"
+                        max="{{ bus.available_seats }}"
+                        placeholder="Seats Required"
+                        required>
+
+                </div>
+
+                <button class="primary-btn">
+                    Confirm Booking
+                </button>
+
+            </form>
+
+        </div>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

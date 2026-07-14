@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Reports</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-bus"></i>
+            <h2>Smart Bus</h2>
+        </div>
+
+        <ul>
+
+            <li>
+                <a href="{{ url_for('auth.dashboard') }}">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('bus.buses') }}">
+                    <i class="fa-solid fa-bus"></i>
+                    Bus Management
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('booking.booking') }}">
+                    <i class="fa-solid fa-ticket"></i>
+                    Booking
+                </a>
+            </li>
+
+            <li class="active">
+                <a href="{{ url_for('booking.booking_history') }}">
+                    <i class="fa-solid fa-chart-column"></i>
+                    Reports
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('auth.logout') }}">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <main class="content">
+
+        <header class="topbar">
+            <h1>Booking Reports</h1>
+        </header>
+
+        <div class="table-section">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Passenger</th>
+                        <th>Bus Number</th>
+                        <th>Bus Name</th>
+                        <th>Route</th>
+                        <th>Seats</th>
+                        <th>Fare</th>
+                        <th>Phone</th>
+                        <th>Date</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% if bookings %}
+
+                    {% for booking in bookings %}
+
+                    <tr>
+
+                        <td>{{ booking.passenger_name }}</td>
+
+                        <td>{{ booking.bus_number }}</td>
+
+                        <td>{{ booking.bus_name }}</td>
+
+                        <td>
+                            {{ booking.source }}
+                            →
+                            {{ booking.destination }}
+                        </td>
+
+                        <td>{{ booking.seats_required }}</td>
+
+                        <td>₹ {{ booking.total_fare }}</td>
+
+                        <td>{{ booking.phone }}</td>
+
+                        <td>
+                            {{ booking.booking_date.strftime("%d-%m-%Y %H:%M") }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="8" class="empty">
+                            No bookings found.
+                        </td>
+
+                    </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

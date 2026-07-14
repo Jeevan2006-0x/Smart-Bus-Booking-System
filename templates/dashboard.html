@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-bus"></i>
+            <h2>Smart Bus</h2>
+        </div>
+
+        <ul>
+
+            <li class="active">
+                <a href="{{ url_for('auth.dashboard') }}">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('bus.buses') }}">
+                    <i class="fa-solid fa-bus"></i>
+                    Bus Management
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('booking.booking') }}">
+                    <i class="fa-solid fa-ticket"></i>
+                    Booking
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('booking.booking_history') }}">
+                    <i class="fa-solid fa-chart-column"></i>
+                    Reports
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('auth.logout') }}">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <main class="content">
+
+        <header class="topbar">
+
+            <h1>Dashboard</h1>
+
+            <div class="profile">
+                <i class="fa-solid fa-user-circle"></i>
+                <span>{{ session['user'] }}</span>
+            </div>
+
+        </header>
+
+        <section class="cards">
+
+            <div class="card">
+                <i class="fa-solid fa-bus"></i>
+
+                <div>
+                    <h3>Total Buses</h3>
+                    <h2>{{ total_buses }}</h2>
+                </div>
+            </div>
+
+            <div class="card">
+                <i class="fa-solid fa-ticket"></i>
+
+                <div>
+                    <h3>Total Bookings</h3>
+                    <h2>{{ total_bookings }}</h2>
+                </div>
+            </div>
+
+            <div class="card">
+                <i class="fa-solid fa-chair"></i>
+
+                <div>
+                    <h3>Available Seats</h3>
+                    <h2>{{ available_seats }}</h2>
+                </div>
+            </div>
+
+            <div class="card">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+
+                <div>
+                    <h3>Revenue</h3>
+                    <h2>₹ {{ revenue }}</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="table-section">
+
+            <div class="table-header">
+                <h2>Recent Bookings</h2>
+            </div>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Passenger</th>
+                        <th>Bus</th>
+                        <th>Route</th>
+                        <th>Seats</th>
+                        <th>Fare</th>
+                        <th>Date</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% if recent_bookings %}
+
+                    {% for booking in recent_bookings %}
+
+                    <tr>
+
+                        <td>{{ booking.passenger_name }}</td>
+
+                        <td>{{ booking.bus_name }}</td>
+
+                        <td>
+                            {{ booking.source }}
+                            →
+                            {{ booking.destination }}
+                        </td>
+
+                        <td>{{ booking.seats_required }}</td>
+
+                        <td>₹ {{ booking.total_fare }}</td>
+
+                        <td>{{ booking.booking_date.strftime("%d-%m-%Y") }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="6" class="empty">
+                            No bookings available.
+                        </td>
+
+                    </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

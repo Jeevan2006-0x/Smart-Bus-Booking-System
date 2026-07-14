@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-bus"></i>
+            <h2>Smart Bus</h2>
+        </div>
+
+        <ul>
+
+            <li>
+                <a href="{{ url_for('auth.dashboard') }}">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <li class="active">
+                <a href="{{ url_for('bus.buses') }}">
+                    <i class="fa-solid fa-bus"></i>
+                    Bus Management
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('booking.booking') }}">
+                    <i class="fa-solid fa-ticket"></i>
+                    Booking
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('booking.booking_history') }}">
+                    <i class="fa-solid fa-chart-column"></i>
+                    Reports
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('auth.logout') }}">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <main class="content">
+
+        <header class="topbar">
+            <h1>Bus Management</h1>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert {{ category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="form-card">
+
+            <h2>Add New Bus</h2>
+
+            <form action="{{ url_for('bus.add_bus') }}" method="POST">
+
+                <div class="grid">
+
+                    <input type="text" name="bus_number" placeholder="Bus Number" required>
+
+                    <input type="text" name="bus_name" placeholder="Bus Name" required>
+
+                    <input type="text" name="source" placeholder="Source" required>
+
+                    <input type="text" name="destination" placeholder="Destination" required>
+
+                    <input type="number" name="fare" placeholder="Fare" required>
+
+                    <input type="number" name="available_seats" placeholder="Available Seats" required>
+
+                </div>
+
+                <button class="primary-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Add Bus
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="search-box">
+
+            <form method="GET" action="{{ url_for('bus.buses') }}">
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search Bus..."
+                    value="{{ search }}">
+
+                <button>
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="table-section">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Bus No</th>
+                        <th>Name</th>
+                        <th>Source</th>
+                        <th>Destination</th>
+                        <th>Fare</th>
+                        <th>Seats</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for bus in buses %}
+
+                    <tr>
+
+                        <td>{{ bus.bus_number }}</td>
+
+                        <td>{{ bus.bus_name }}</td>
+
+                        <td>{{ bus.source }}</td>
+
+                        <td>{{ bus.destination }}</td>
+
+                        <td>₹ {{ bus.fare }}</td>
+
+                        <td>{{ bus.available_seats }}</td>
+
+                        <td>
+
+                            <a
+                                class="edit-btn"
+                                href="{{ url_for('bus.view_bus', id=bus._id) }}">
+                                Edit
+                            </a>
+
+                            <a
+                                class="delete-btn"
+                                onclick="return confirm('Delete this bus?')"
+                                href="{{ url_for('bus.delete_bus', id=bus._id) }}">
+                                Delete
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="7" class="empty">
+                            No buses found.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>
